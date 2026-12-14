@@ -1,0 +1,40 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python caches & artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter & caches
+.ipynb_checkpoints/
+.cache/
+*.ipynb_bak
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Temp & logs
+*.tmp
+*.bak
+*.log
+tmp/
+
+# Generated datasets, Hugging Face release staging, and model weights
+data/
+hf_release_*/
+*.gguf
+*.safetensors
+*.bin
+outputs_*/
+merged_hf_*/
+gguf_exports/
+llama.cpp/
