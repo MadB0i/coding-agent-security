@@ -27,6 +27,7 @@ __pycache__/
 *.bak
 *.log
 tmp/
+demo_exports/
 
 # Generated datasets, Hugging Face release staging, and model weights
 data/

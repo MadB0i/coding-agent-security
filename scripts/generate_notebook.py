@@ -955,6 +955,8 @@ Fine-tuned **Qwen2.5-Coder-3B-Instruct** security classifier trained with Unslot
 
 > Experimental local AI companion alongside deterministic IDE scanners.
 
+![Coding Agent Security Live Demo](https://raw.githubusercontent.com/MadB0i/coding-agent-security/main/assets/demo.gif)
+
 ## Why use this?
 
 - **Lightweight local footprint:** ~1.84 GB (`Q4_K_M`, `{q4_mb:.1f} MB`) runs cleanly on consumer CPUs, Apple Silicon, or entry GPUs.
