@@ -12,18 +12,17 @@ Local, offline-first security classifier and zero-dependency guardrail for AI co
 
 ## 3-Step Quickstart
 
-### 1. Pull the GGUF model & create the local Ollama model
+### 1. Create the local Ollama model (with `Modelfile` system prompt)
+
+[`guardrail/Modelfile`](guardrail/Modelfile) pulls `hf.co/MadB0i/coding-agent-security-3b-GGUF:Q4_K_M` automatically and bakes in `PARAMETER temperature 0.1` plus the exact classification `SYSTEM` prompt:
 
 ```bash
-# Option A: Pull and run directly from Hugging Face
-ollama run hf.co/MadB0i/coding-agent-security-3b-GGUF:Q4_K_M
-
-# Option B: Create the default `coding-agent-security` alias used by guardrail/cli.py
-hf download MadB0i/coding-agent-security-3b-GGUF coding-agent-security-3b-Q4_K_M.gguf --local-dir ./guardrail
 ollama create coding-agent-security -f guardrail/Modelfile
 ```
 
-### 2. Run the zero-dependency CLI (`guardrail/cli.py`)
+> **Note:** Running `ollama run hf.co/MadB0i/coding-agent-security-3b-GGUF:Q4_K_M` directly skips the external `Modelfile`'s `SYSTEM` prompt, so plain chat inputs like `hello` will return conversational text unless you use `coding-agent-security` above or pass the system prompt via `guardrail/cli.py` / the Ollama API.
+
+### 2. Run the zero-dependency CLI (`guardrail/cli.py`) or Live Demo
 
 Uses Python stdlib only (`urllib.request`, `json`, `argparse`, `sys`). Exits `0` on `SAFE` and `2` on `UNSAFE`, making it ready for CI pipelines and git hooks:
 
@@ -31,7 +30,10 @@ Uses Python stdlib only (`urllib.request`, `json`, `argparse`, `sys`). Exits `0`
 # Inspect piped stdin (or pass --file / inline text)
 cat script.sh | python guardrail/cli.py
 
-# Override the Ollama model name (e.g., direct hf.co pull tag)
+# Run the 4-case colorized live demo against local Ollama
+python scripts/live_demo.py
+
+# Override the Ollama model name (e.g., direct hf.co pull tag; cli.py always injects SYSTEM_PROMPT)
 python guardrail/cli.py --model hf.co/MadB0i/coding-agent-security-3b-GGUF:Q4_K_M --file README.md
 ```
 
@@ -103,6 +105,7 @@ coding-agent-security/
 │   ├── audit_dataset.py           # Schema, Jaccard leakage, and live secret-scanner safety audit
 │   ├── stage_dataset_release.py   # Stages ./hf_release_dataset/ + Dataset Card
 │   ├── generate_notebook.py       # Generates & AST-validates the Kaggle/Colab training notebook
+│   ├── live_demo.py               # 4-case colorized local Ollama live demo script
 │   └── verify_cloud_gguf.py       # Post-upload Hub & local GGUF smoke test
 ├── notebooks/
 │   └── train_coding_agent_security_3b_gguf.ipynb  # Self-contained Unsloth QLoRA + GGUF export notebook

@@ -79,7 +79,7 @@ configs:
 
 # Coding Agent Security Dataset
 
-> **Trained Model Available:** [MadB0i/coding-agent-security-3b-GGUF](https://huggingface.co/MadB0i/coding-agent-security-3b-GGUF) — fine-tuned **Qwen2.5-Coder-3B-Instruct** (`Q4_K_M` / `Q8_0`) reaching **0.9937 Macro-F1** (up from `0.6499` base) and **0.9875 binary SAFE/UNSAFE accuracy** (up from `0.7125`) on this dataset's disjoint `test.jsonl` split.
+> **Trained Model & Guardrail Repo:** [MadB0i/coding-agent-security-3b-GGUF](https://huggingface.co/MadB0i/coding-agent-security-3b-GGUF) (fine-tuned **Qwen2.5-Coder-3B-Instruct**, **0.9937 Macro-F1** vs. `0.6499` base and **0.9875 binary accuracy** vs. `0.7125` base on `test.jsonl`) | Source code, Ollama CLI & Claude Code hook: [github.com/MadB0i/coding-agent-security](https://github.com/MadB0i/coding-agent-security).
 
 A curated, MIT-licensed synthetic dataset of **{total_all:,} unique samples** designed to train and evaluate classifiers for security threats targeting AI coding agents (Cursor, Claude Code, Copilot, MCP servers, and IDE extensions).
 

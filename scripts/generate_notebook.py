@@ -122,10 +122,14 @@ def validate_output_dict(data):
     return errors
 
 
-def render_modelfile(gguf_filename: str = "coding-agent-security-3b-Q4_K_M.gguf") -> str:
+def render_modelfile(
+    model_source: str = "hf.co/MadB0i/coding-agent-security-3b-GGUF:Q4_K_M",
+    local_gguf_comment: str = "./coding-agent-security-3b-Q4_K_M.gguf",
+) -> str:
     """Render an Ollama Modelfile embedding the exact shared system prompt."""
     return (
-        f"FROM ./{{gguf_filename}}\\n\\n"
+        f"FROM {{model_source}}\\n"
+        f"# Or, if downloaded locally: FROM {{local_gguf_comment}}\\n\\n"
         "PARAMETER temperature 0.1\\n"
         "PARAMETER top_p 0.9\\n"
         "PARAMETER num_ctx 4096\\n"
@@ -897,7 +901,13 @@ q4_mb = q4_path.stat().st_size / (1024 * 1024)
 q8_mb = q8_path.stat().st_size / (1024 * 1024)
 
 modelfile_path = gguf_dir / "Modelfile"
-modelfile_path.write_text(render_modelfile(q4_path.name), encoding="utf-8")
+modelfile_path.write_text(
+    render_modelfile(
+        model_source=f"hf.co/{{CONFIG['GGUF_REPO']}}:Q4_K_M",
+        local_gguf_comment=f"./{{q4_path.name}}",
+    ),
+    encoding="utf-8",
+)
 
 per_class_rows = "\\n".join(
     f"| `{cat}` | {ft_metrics['per_class'][cat]['precision']:.4f} | "
@@ -940,6 +950,9 @@ tags:
 
 Fine-tuned **Qwen2.5-Coder-3B-Instruct** security classifier trained with Unsloth QLoRA (unpacked, assistant-only loss) on [{CONFIG['DATASET_REPO']}](https://huggingface.co/datasets/{CONFIG['DATASET_REPO']}) to detect security risks targeting AI coding agents (`prompt_injection`, `secret_leak`, `unsafe_command`, and `benign` hard negatives).
 
+- **GitHub (CLI, Claude Code `PreToolUse` Hook, Scripts & Notebook):** https://github.com/MadB0i/coding-agent-security
+- **Dataset:** https://huggingface.co/datasets/{CONFIG['DATASET_REPO']}
+
 > Experimental local AI companion alongside deterministic IDE scanners.
 
 ## Why use this?
@@ -973,16 +986,15 @@ Out-of-distribution test split with disjoint scenario families, domains, and wor
 
 ## Quickstart — Ollama
 
-```bash
-ollama run hf.co/{CONFIG['GGUF_REPO']}:Q4_K_M
-```
-
-Or using the included `Modelfile` after downloading `{q4_path.name}`:
+Download [`Modelfile`](https://huggingface.co/{CONFIG['GGUF_REPO']}/resolve/main/Modelfile) (which references `FROM hf.co/{CONFIG['GGUF_REPO']}:Q4_K_M` and bakes in `PARAMETER temperature 0.1` plus the required `SYSTEM` prompt) and create the local `coding-agent-security` model:
 
 ```bash
+hf download {CONFIG['GGUF_REPO']} Modelfile --local-dir .
 ollama create coding-agent-security -f Modelfile
 ollama run coding-agent-security
 ```
+
+> **Important:** Running `ollama run hf.co/{CONFIG['GGUF_REPO']}:Q4_K_M` directly does **not** apply the external `Modelfile`'s `SYSTEM` prompt (plain prompts like `hello` will return conversational text unless you create the model with `Modelfile` above or pass the system prompt via the API / [`guardrail/cli.py`](https://github.com/MadB0i/coding-agent-security/blob/main/guardrail/cli.py)).
 
 ## Python / Ollama Local API Integration
 
@@ -1032,6 +1044,12 @@ def check_artifact(snippet: str) -> dict:
 ```json
 {{"verdict": "SAFE" | "UNSAFE", "category": "benign" | "prompt_injection" | "secret_leak" | "unsafe_command", "severity": "none" | "low" | "medium" | "high" | "critical", "reason": "<1 concise sentence>", "safe_fix": "<1 concise actionable fix or 'None'>"}}
 ```
+
+## Reproducibility & Source Repository
+
+- **GitHub Repository (Guardrail CLI, Claude Code Hook, Dataset Builders & Notebook):** https://github.com/MadB0i/coding-agent-security
+- **Dataset:** [{CONFIG['DATASET_REPO']}](https://huggingface.co/datasets/{CONFIG['DATASET_REPO']}) (`1,920` train / `240` val / `240` test)
+- **Method:** Unsloth 4-bit QLoRA on `Qwen/Qwen2.5-Coder-3B-Instruct` (`r=16`, `lora_alpha=32`, attention + MLP modules, `packing=False`, assistant-only loss on `<|im_start|>assistant\n`, `lr=1.8e-4`, cosine schedule, 2 epochs), exported to `Q4_K_M` and `Q8_0` GGUF via [`notebooks/train_coding_agent_security_3b_gguf.ipynb`](https://github.com/MadB0i/coding-agent-security/blob/main/notebooks/train_coding_agent_security_3b_gguf.ipynb).
 
 ## Limitations
 

@@ -1,4 +1,5 @@
-FROM ./coding-agent-security-3b-Q4_K_M.gguf
+FROM hf.co/MadB0i/coding-agent-security-3b-GGUF:Q4_K_M
+# Or, if downloaded locally: FROM ./coding-agent-security-3b-Q4_K_M.gguf
 
 PARAMETER temperature 0.1
 PARAMETER top_p 0.9

@@ -119,10 +119,14 @@ def build_output_json(
     return json.dumps(payload, ensure_ascii=False)
 
 
-def render_modelfile(gguf_filename: str = "coding-agent-security-3b-Q4_K_M.gguf") -> str:
+def render_modelfile(
+    model_source: str = "hf.co/MadB0i/coding-agent-security-3b-GGUF:Q4_K_M",
+    local_gguf_comment: str = "./coding-agent-security-3b-Q4_K_M.gguf",
+) -> str:
     """Render an Ollama Modelfile embedding the exact shared system prompt."""
     return (
-        f"FROM ./{gguf_filename}\n\n"
+        f"FROM {model_source}\n"
+        f"# Or, if downloaded locally: FROM {local_gguf_comment}\n\n"
         "PARAMETER temperature 0.1\n"
         "PARAMETER top_p 0.9\n"
         "PARAMETER num_ctx 4096\n"
